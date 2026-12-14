@@ -95,7 +95,7 @@ h1 { font-size: clamp(26px, 4.4vw, 34px); letter-spacing: -.01em; }
 .capa::after { content: ""; position: absolute; inset: auto 0 0 0; height: 40%; background: linear-gradient(transparent, rgba(0, 0, 0, .78)); pointer-events: none; }
 .selos { position: absolute; left: 6px; right: 6px; bottom: 6px; display: flex; flex-wrap: wrap; gap: 4px; z-index: 1; }
 .sc { font-size: 11px; font-weight: 700; line-height: 1.25; border-radius: 6px; padding: 2px 6px; color: #fff; background: rgba(0, 0, 0, .62); backdrop-filter: blur(4px); }
-.sc.netflix { background: var(--netflix); } .sc.prime { background: var(--prime); } .sc.hbo { background: var(--hbo); } .sc.para { background: var(--para); }
+.sc.outro { background: #4b4453; } .sc.netflix { background: var(--netflix); } .sc.prime { background: var(--prime); } .sc.hbo { background: var(--hbo); } .sc.para { background: var(--para); }
 .marcas { position: absolute; top: 6px; left: 6px; display: flex; gap: 4px; z-index: 1; }
 .marcas span { font-size: 13px; line-height: 1; padding: 4px 5px; border-radius: 7px; background: rgba(0, 0, 0, .7); }
 .chance { position: absolute; top: 6px; right: 6px; z-index: 1; font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 7px; color: #111; }
@@ -191,7 +191,7 @@ footer { margin-top: 30px; color: var(--muted); font-size: 13px; border-top: 1px
     </div>
     <section class="filtros" id="filtros" hidden aria-label="Filtros">
       <div>
-        <h3>Streaming</h3>
+        <h3>Onde passa</h3>
         <div class="chips" id="f-onde"></div>
       </div>
       <div>
@@ -222,7 +222,7 @@ footer { margin-top: 30px; color: var(--muted); font-size: 13px; border-top: 1px
     </section>
     <div class="legenda">
       <span><b>Bolinhas:</b> meu palpite de quanto cada um vai gostar, de 1 a 3 (P = pai, M = mãe, E = eu).</span>
-      <span><b>Selos na capa:</b> ⚡ ação nos 10 primeiros minutos · 🔞 tem uma cena pra pular · ❓ não sei se tem cena de sexo (confira).</span>
+      <span><b>Selos na capa:</b> onde passa (cinza = fora dos 4 streamings) · ⚡ ação nos 10 primeiros minutos · 🔞 tem uma cena pra pular · ❓ não sei se tem cena de sexo (confira).</span>
       <span><b>Botões embaixo de cada filme:</b> ✓ Já assistimos (a capa fica cinza) e 👎 Não vale a pena (o filme some das prateleiras; para ver de novo, toque em "👎 Não vale a pena" lá em cima).</span>
       <span><b>Toque na capa</b> para ver a ficha: por que pode agradar, o que pesa contra, cuidados e onde assistir.</span>
     </div>
@@ -256,7 +256,7 @@ footer { margin-top: 30px; color: var(--muted); font-size: 13px; border-top: 1px
     ["d", "🤜 Dupla que se estranha", "Dois que não se aturam e precisam se juntar."],
     ["r", "😂 Pra rir", "Comédia e pastelão."],
     ["s", "😱 Susto", "Monstro, zumbi e tensão. Nada de espírito."],
-    ["e", "😢 Emoção", "Final que emociona e histórias reais."],
+    ["e", "🙌 Final que levanta", "Heróis que vencem e histórias reais. Pode ter um momento de emoção, mas nada de filme feito pra chorar."],
     ["m", "🕵️ Mistério e ficção", "Suspense, quebra-cabeça e ficção científica."],
     ["v", "🌋 Aventura", "Desastre, monstro gigante e viagem."],
     ["k", "🇰🇷 Coreanos e asiáticos", "Coreia, China e Hong Kong."]
@@ -283,7 +283,7 @@ footer { margin-top: 30px; color: var(--muted); font-size: 13px; border-top: 1px
       const alvo = semAc(f.t + " " + f.orig + " " + f.por);
       if (!st.busca.split(/\s+/).every(p => alvo.includes(p))) return false;
     }
-    if (st.onde.size && !f.onde.some(o => st.onde.has(o))) return false;
+    if (st.onde.size && !(f.onde.some(o => st.onde.has(o)) || (st.onde.has("Outros") && !f.onde.length))) return false;
     if (st.clima.size && ![...st.clima].every(c => f.o.includes(c))) return false;
     if (st.semsexo && f.sx !== 0) return false;
     if (st.rapido && f.c !== "s") return false;
@@ -305,7 +305,8 @@ footer { margin-top: 30px; color: var(--muted); font-size: 13px; border-top: 1px
 
   function card(f) {
     const n = nivel(f);
-    const selos = f.onde.map(o => { const x = ONDE.find(z => z[0] === o); return '<span class="sc ' + x[1] + '">' + x[2] + "</span>"; }).join("")
+    const fora = f.onde.length ? "" : '<span class="sc outro" title="Fora dos 4 streamings">' + esc(f.apps[0] || (f.canais.length ? "Canal pago" : "Aluguel")) + "</span>";
+    const selos = fora + f.onde.map(o => { const x = ONDE.find(z => z[0] === o); return '<span class="sc ' + x[1] + '">' + x[2] + "</span>"; }).join("")
       + (f.c === "s" ? '<span class="sc" title="Ação nos 10 primeiros minutos">⚡</span>' : "")
       + (f.sx === 1 ? '<span class="sc" title="Tem uma cena pra pular">🔞</span>' : f.sx === 2 ? '<span class="sc" title="Não sei se tem cena de sexo">❓</span>' : "");
     const marcas = (tem("fav", f.id) ? "<span>★</span>" : "") + (tem("quero", f.id) ? "<span>♥</span>" : "") + (tem("vimos", f.id) ? "<span>✓</span>" : "") + (tem("nao", f.id) ? "<span>👎</span>" : "");
@@ -353,7 +354,7 @@ footer { margin-top: 30px; color: var(--muted); font-size: 13px; border-top: 1px
     for (const k of ["fav", "quero", "vimos", "nao"]) $("#n-" + k).textContent = E[k].length ? E[k].length : "";
     const nf = st.onde.size + st.clima.size + (st.semsexo ? 1 : 0) + (st.rapido ? 1 : 0) + (st.esconde ? 1 : 0);
     $("#filtros-n").hidden = !nf; $("#filtros-n").textContent = nf;
-    document.querySelectorAll("#f-onde .chip").forEach(b => b.querySelector(".c").textContent = F.filter(f => f.onde.includes(b.dataset.onde)).length);
+    document.querySelectorAll("#f-onde .chip").forEach(b => b.querySelector(".c").textContent = F.filter(f => b.dataset.onde === "Outros" ? !f.onde.length : f.onde.includes(b.dataset.onde)).length);
   }
 
   /* ---------- marcar ---------- */
@@ -393,7 +394,11 @@ footer { margin-top: 30px; color: var(--muted); font-size: 13px; border-top: 1px
     const comeco = f.c === "s" ? '<li class="bom">⚡ <span>Ação nos 10 primeiros minutos</span></li>'
       : f.c === "t" ? '<li>⏱️ <span>A ação demora um pouco pra começar</span></li>'
       : '<li class="alerta">🐢 <span>Começo lento</span></li>';
-    const onde = f.onde.map(o => { const x = ONDE.find(z => z[0] === o); return '<span class="sc ' + x[1] + '">' + x[0] + "</span>"; }).join("");
+    const onde = f.onde.length ? f.onde.map(o => { const x = ONDE.find(z => z[0] === o); return '<span class="sc ' + x[1] + '">' + x[0] + "</span>"; }).join("")
+      : f.apps.map(a => '<span class="sc outro">' + esc(a) + "</span>").join("")
+        + (f.canais.length ? '<span class="sc outro">Canal pago: ' + esc(f.canais.join(", ")) + "</span>" : "")
+        + (f.aluga ? '<span class="sc outro">Dá pra alugar</span>' : "")
+        + '<span class="fonte">Não está na Netflix, Prime, HBO Max nem Paramount+.</span>';
     d.innerHTML = '<div class="ficha">'
       + '<div class="f-capa">' + (f.capa ? '<img src="' + f.capa + '" alt="Capa de ' + esc(f.t) + '" width="332" height="498">' : "<div></div>")
       + '<div class="acoes">'
@@ -475,7 +480,8 @@ footer { margin-top: 30px; color: var(--muted); font-size: 13px; border-top: 1px
   });
 
   /* ---------- controles ---------- */
-  $("#f-onde").innerHTML = ONDE.map(o => '<button class="chip" type="button" data-onde="' + o[0] + '" aria-pressed="false">' + o[0] + '<span class="c"></span></button>').join("");
+  $("#f-onde").innerHTML = ONDE.map(o => '<button class="chip" type="button" data-onde="' + o[0] + '" aria-pressed="false">' + o[0] + '<span class="c"></span></button>').join("")
+    + '<button class="chip" type="button" data-onde="Outros" aria-pressed="false">Fora dos 4<span class="c"></span></button>';
   $("#f-clima").innerHTML = CLIMAS.map(c => '<button class="chip" type="button" data-clima="' + c[0] + '" aria-pressed="false">' + c[1] + '<span class="c">' + F.filter(f => f.o.includes(c[0])).length + "</span></button>").join("");
   const marcaChip = () => {
     document.querySelectorAll("#f-onde .chip").forEach(b => b.setAttribute("aria-pressed", st.onde.has(b.dataset.onde)));
@@ -532,7 +538,7 @@ footer { margin-top: 30px; color: var(--muted); font-size: 13px; border-top: 1px
   try { const t = localStorage.getItem(CHAVE + "-tema"); if (t) tema(t); } catch (e) {}
 
   const cont = ONDE.map(o => o[0] + " " + F.filter(f => f.onde.includes(o[0])).length).join(" · ");
-  $("#sub").innerHTML = "<b>" + F.length + " filmes</b> para ver em família, todos nos nossos streamings (" + esc(cont) + ").";
+  $("#sub").innerHTML = "<b>" + F.length + " filmes</b> para ver em família. Nos nossos streamings: " + esc(cont) + " · fora deles: " + F.filter(f => !f.onde.length).length + ".";
   $("#data").textContent = D.data;
   marcaChip(); render();
   const abreHash = () => { const m = location.hash.match(/^#f=([\w-]+)/); if (m) ficha(m[1]); };
