@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estante de Filmes</title>
+<meta name="description" content="100 filmes para ver em família, com capa, onde assistir e se vale a pena.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Estante de Filmes 1.0 (13/12/2026): mesmo jeito das Estantes do Switch, PS4 e PC, em vermelho de cinema e preto. */
+:root {
+  --bg: #08070a; --surface: #131017; --surface-2: #1b1720; --line: #2a2430; --line-forte: #3d3446;
+  --ink: #f1ecf3; --ink-forte: #ffffff; --muted: #a39aab;
+  --accent: #e5484d; --accent-2: #ff6b6f; --accent-ink: #ffffff; --accent-soft: #3a1416;
+  --gold: #ffc53d; --gold-bg: #33280b; --ok: #4fd18b; --ok-bg: #0f2c1d; --warn: #ffb547; --warn-bg: #33240a;
+  --veto: #ff7d72; --veto-bg: #3b1714; --info: #8fb7ff; --info-bg: #13233f;
+  --netflix: #e50914; --prime: #00a8e1; --hbo: #8b5cf6; --para: #0064ff;
+  --sombra: 0 14px 40px rgba(0, 0, 0, .6);
+  --font-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --bg: #f6f1ee; --surface: #ffffff; --surface-2: #f3ece8; --line: #e2d7d1; --line-forte: #cbbdb5;
+  --ink: #1b1416; --ink-forte: #0c0809; --muted: #6a5d60;
+  --accent: #c8262c; --accent-2: #c8262c; --accent-soft: #fbe3e2;
+  --gold: #8a5a00; --gold-bg: #fff2cf; --ok: #1d7f4f; --ok-bg: #e2f3e9; --warn: #9a5a00; --warn-bg: #fbeedb;
+  --veto: #b8322a; --veto-bg: #fae3e1; --info: #1f5fe0; --info-bg: #e3ebfd;
+  --sombra: 0 12px 30px rgba(60, 20, 20, .16);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+:root:not([data-theme="light"]) body { background: radial-gradient(1200px 520px at 50% -220px, #3a0f14 0%, var(--bg) 70%) no-repeat, var(--bg); }
+a { color: var(--accent-2); }
+h1, h2, h3 { font-family: var(--font-display); color: var(--ink-forte); margin: 0; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.pular { position: absolute; left: -9999px; }
+.pular:focus { left: 12px; top: 12px; background: var(--surface); padding: 8px 12px; border-radius: 8px; z-index: 60; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 22px 18px 60px; }
+
+/* ---------- topo ---------- */
+.topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.titulo { display: flex; align-items: center; gap: 12px; }
+.logo { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--accent); font-size: 20px; box-shadow: 0 0 0 3px var(--accent-soft); }
+h1 { font-size: clamp(26px, 4.4vw, 34px); letter-spacing: -.01em; }
+.tema { border: 1px solid var(--line); background: var(--surface); border-radius: 10px; padding: 7px 10px; cursor: pointer; }
+.sub { margin: 8px 0 16px; color: var(--muted); font-size: 14px; }
+.sub b { color: var(--ink); font-weight: 600; }
+.abas { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.aba { border: 0; background: transparent; border-radius: 10px; padding: 10px; font-weight: 600; color: var(--muted); cursor: pointer; }
+.aba[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); box-shadow: 0 6px 18px rgba(229, 72, 77, .35); }
+.linha-busca { display: flex; gap: 8px; margin: 14px 0 10px; }
+.busca { flex: 1; min-width: 0; }
+.busca input { width: 100%; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 9px 14px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.btn:hover { border-color: var(--accent); }
+.btn .n[hidden] { display: none; }
+.btn .n { display: inline-grid; place-items: center; min-width: 20px; height: 20px; border-radius: 10px; background: var(--accent); color: #fff; font-size: 12px; margin-left: 4px; padding: 0 5px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chips .rot { color: var(--muted); font-size: 13px; margin-right: 2px; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 500; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--ink-forte); color: var(--bg); border-color: var(--ink-forte); }
+.chip .c { color: var(--muted); margin-left: 5px; font-variant-numeric: tabular-nums; }
+.chip[aria-pressed="true"] .c { color: inherit; opacity: .7; }
+.atalhos { margin-bottom: 10px; }
+.filtros { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); margin-bottom: 12px; }
+.filtros[hidden] { display: none; }
+.filtros h3 { font-size: 15px; margin-bottom: 6px; }
+.sel { font: inherit; color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; }
+.legenda { display: grid; gap: 4px; font-size: 13.5px; color: var(--muted); padding: 12px 14px; border: 1px dashed var(--line-forte); border-radius: 12px; margin: 4px 0 18px; }
+.legenda b { color: var(--ink); font-weight: 600; }
+
+/* ---------- prateleiras ---------- */
+.prateleira { margin: 0 0 26px; }
+.pr-topo { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
+.pr-topo h2 { font-size: 21px; }
+.pr-topo .qt { color: var(--muted); font-weight: 500; font-family: var(--font-body); font-size: 14px; margin-left: 6px; }
+.pr-desc { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
+.ver-todos { border: 0; background: none; color: var(--accent-2); font-weight: 600; cursor: pointer; white-space: nowrap; }
+.trilho { display: grid; grid-auto-flow: column; grid-auto-columns: 150px; gap: 14px; overflow-x: auto; padding: 4px 2px 12px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.trilho .card { scroll-snap-align: start; }
+.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px 14px; }
+.vazio { color: var(--muted); padding: 20px 0; }
+
+/* ---------- card ---------- */
+.card { position: relative; min-width: 0; display: grid; gap: 6px; align-content: start; }
+.capa { display: block; width: 100%; padding: 0; border: 0; border-radius: 12px; overflow: hidden; aspect-ratio: 2 / 3; position: relative; cursor: pointer; background: var(--surface-2); box-shadow: 0 0 0 1px var(--line); transition: transform .15s ease, box-shadow .15s ease; }
+.capa:hover { transform: translateY(-3px); box-shadow: 0 0 0 2px var(--accent), var(--sombra); }
+.capa img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.capa::after { content: ""; position: absolute; inset: auto 0 0 0; height: 40%; background: linear-gradient(transparent, rgba(0, 0, 0, .78)); pointer-events: none; }
+.selos { position: absolute; left: 6px; right: 6px; bottom: 6px; display: flex; flex-wrap: wrap; gap: 4px; z-index: 1; }
+.sc { font-size: 11px; font-weight: 700; line-height: 1.25; border-radius: 6px; padding: 2px 6px; color: #fff; background: rgba(0, 0, 0, .62); backdrop-filter: blur(4px); }
+.sc.netflix { background: var(--netflix); } .sc.prime { background: var(--prime); } .sc.hbo { background: var(--hbo); } .sc.para { background: var(--para); }
+.marcas { position: absolute; top: 6px; left: 6px; display: flex; gap: 4px; z-index: 1; }
+.marcas span { font-size: 13px; line-height: 1; padding: 4px 5px; border-radius: 7px; background: rgba(0, 0, 0, .7); }
+.chance { position: absolute; top: 6px; right: 6px; z-index: 1; font-size: 11px; font-weight: 700; padding: 3px 7px; border-radius: 7px; color: #111; }
+.chance.alta { background: var(--gold); } .chance.boa { background: #d9d2dd; } .chance.risco { background: #ff9a90; }
+.card.vimos .capa img { filter: grayscale(.85) brightness(.7); }
+.c-tit { font-weight: 600; font-size: 14px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.c-meta { font-size: 12.5px; color: var(--muted); }
+.c-dots { font-size: 12px; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; }
+.dots { letter-spacing: 1px; color: var(--accent-2); }
+.dots i { font-style: normal; color: var(--line-forte); }
+
+/* ---------- ficha ---------- */
+dialog { border: 1px solid var(--line); border-radius: 18px; padding: 0; background: var(--surface); color: var(--ink); width: min(860px, calc(100vw - 24px)); max-height: calc(100vh - 24px); box-shadow: var(--sombra); }
+dialog::backdrop { background: rgba(0, 0, 0, .7); backdrop-filter: blur(3px); }
+.ficha { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 22px; padding: 22px; }
+.f-capa img { width: 100%; border-radius: 12px; display: block; box-shadow: var(--sombra); }
+.f-capa .acoes { display: grid; gap: 6px; margin-top: 12px; }
+.marca-btn { border: 1px solid var(--line); background: var(--surface-2); border-radius: 10px; padding: 8px 10px; font-weight: 600; cursor: pointer; text-align: left; }
+.marca-btn[aria-pressed="true"] { border-color: var(--gold); background: var(--gold-bg); color: var(--gold); }
+.f-corpo { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.f-fechar { position: sticky; top: 0; float: right; }
+.f-tit { font-size: clamp(24px, 3.4vw, 32px); line-height: 1.1; }
+.f-meta { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.onde { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.onde .sc { font-size: 13px; padding: 4px 10px; }
+.box { border: 1px solid var(--line); border-radius: 14px; padding: 14px; background: var(--surface-2); }
+.box h3 { font-size: 16px; margin-bottom: 8px; }
+.veredito { font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+.veredito.alta { color: var(--gold); } .veredito.boa { color: var(--ink-forte); } .veredito.risco { color: var(--veto); }
+.pessoas { display: grid; grid-template-columns: auto auto 1fr; gap: 4px 12px; align-items: center; font-size: 14.5px; }
+.pessoas .dots { font-size: 16px; }
+.pessoas .pal { color: var(--muted); }
+.txt { margin: 0; }
+.cuidados { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.cuidados li { display: flex; gap: 8px; align-items: flex-start; }
+.cuidados li.bom { color: var(--ok); } .cuidados li.alerta { color: var(--warn); } .cuidados li.duvida { color: var(--info); }
+.fonte { font-size: 13px; color: var(--muted); }
+.notas { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.notas label { display: grid; gap: 2px; font-size: 13px; color: var(--muted); }
+.notas input { width: 74px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; }
+.painel { padding: 22px; display: grid; gap: 14px; }
+.painel pre { white-space: pre-wrap; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin: 0; font-family: var(--font-body); font-size: 14px; }
+.aviso-ok { color: var(--ok); font-weight: 600; min-height: 1.5em; margin: 0; }
+footer { margin-top: 30px; color: var(--muted); font-size: 13px; border-top: 1px solid var(--line); padding-top: 14px; }
+
+@media (max-width: 680px) {
+  .ficha { grid-template-columns: minmax(0, 1fr); padding: 16px; }
+  .f-capa { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 12px; align-items: start; }
+  .f-capa .acoes { margin-top: 0; }
+  .trilho { grid-auto-columns: 128px; }
+  .grade { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) { .capa { transition: none; } }
+</style>
+</head>
+<body>
+<a class="pular" href="#conteudo">Pular para os filmes</a>
+<main class="wrap">
+  <header>
+    <div class="topo">
+      <div class="titulo"><span class="logo" aria-hidden="true">🎬</span><h1>Estante de Filmes</h1></div>
+      <button class="tema" id="tema" type="button" aria-label="Trocar tema claro ou escuro">☀️</button>
+    </div>
+    <p class="sub" id="sub">Carregando os filmes…</p>
+    <div class="abas" role="tablist" aria-label="Modo de ver">
+      <button class="aba" role="tab" id="aba-pr" aria-selected="true" aria-controls="v-pr" type="button">🗂️ Prateleiras</button>
+      <button class="aba" role="tab" id="aba-lista" aria-selected="false" aria-controls="v-lista" type="button">☰ Lista completa</button>
+    </div>
+    <div class="linha-busca">
+      <div class="busca"><label for="busca" class="pular">Buscar filme</label><input id="busca" type="search" placeholder="Buscar filme ou ator" autocomplete="off"></div>
+      <button class="btn" id="btn-filtros" type="button" aria-expanded="false" aria-controls="filtros">Filtros <span class="n" id="filtros-n" hidden>0</span></button>
+    </div>
+    <div class="chips atalhos" role="group" aria-label="Atalhos">
+      <span class="rot">Ver só:</span>
+      <button class="chip" type="button" data-marca="fav" aria-pressed="false">★ Favoritos<span class="c" id="n-fav"></span></button>
+      <button class="chip" type="button" data-marca="quero" aria-pressed="false">♥ Quero ver<span class="c" id="n-quero"></span></button>
+      <button class="chip" type="button" data-marca="vimos" aria-pressed="false">✓ Já vimos<span class="c" id="n-vimos"></span></button>
+      <button class="chip" type="button" id="btn-roleta">🎲 Sortear um</button>
+      <button class="chip" type="button" id="btn-notas">📋 Nossas notas</button>
+    </div>
+    <section class="filtros" id="filtros" hidden aria-label="Filtros">
+      <div>
+        <h3>Streaming</h3>
+        <div class="chips" id="f-onde"></div>
+      </div>
+      <div>
+        <h3>Clima</h3>
+        <div class="chips" id="f-clima"></div>
+      </div>
+      <div>
+        <h3>Cuidados</h3>
+        <div class="chips">
+          <button class="chip" type="button" id="f-semsexo" aria-pressed="false">✅ Só sem cena de sexo</button>
+          <button class="chip" type="button" id="f-rapido" aria-pressed="false">⚡ Ação nos 10 primeiros minutos</button>
+          <button class="chip" type="button" id="f-esconde" aria-pressed="false">Esconder os ✓ já vistos</button>
+        </div>
+      </div>
+      <div class="chips">
+        <label for="ordem" class="rot">Ordem:</label>
+        <select id="ordem" class="sel">
+          <option value="chance">Mais chance de agradar os 3</option>
+          <option value="pai">Mais chance pro pai</option>
+          <option value="mae">Mais chance pra mãe</option>
+          <option value="eu">Mais chance pra mim</option>
+          <option value="novo">Mais novo primeiro</option>
+          <option value="curto">Mais curto primeiro</option>
+          <option value="az">A a Z</option>
+        </select>
+        <button class="chip" type="button" id="limpar">Limpar filtros</button>
+      </div>
+    </section>
+    <div class="legenda">
+      <span><b>Bolinhas:</b> meu palpite de quanto cada um vai gostar, de 1 a 3 (P = pai, M = mãe, E = eu).</span>
+      <span><b>Selos na capa:</b> ⚡ ação nos 10 primeiros minutos · 🔞 tem uma cena pra pular · ❓ não sei se tem cena de sexo (confira).</span>
+      <span><b>Toque na capa</b> para ver a ficha: por que pode agradar, o que pesa contra, cuidados e onde assistir.</span>
+    </div>
+  </header>
+
+  <div id="conteudo">
+    <section id="v-pr" role="tabpanel" aria-labelledby="aba-pr"></section>
+    <section id="v-lista" role="tabpanel" aria-labelledby="aba-lista" hidden>
+      <p class="pr-desc" id="lista-qt"></p>
+      <div class="grade" id="grade"></div>
+    </section>
+  </div>
+
+  <footer>
+    <p>Onde assistir: conferido no <a href="https://www.justwatch.com/br" rel="noopener">JustWatch</a> em <span id="data"></span>. Os catálogos mudam: confira no app antes de escolher. Capas: JustWatch.</p>
+    <p>As marcações (★ ♥ ✓) e as notas ficam salvas só neste aparelho.</p>
+  </footer>
+</main>
+
+<dialog id="dlg-ficha" aria-labelledby="f-tit"></dialog>
+<dialog id="dlg-notas" aria-labelledby="n-tit"></dialog>
+
+<script src="dados.js"></script>
+<script>
+(() => {
+  "use strict";
+  const D = window.FILMES, F = D.filmes;
+  const CLIMAS = [
+    ["a", "💥 Ação seca", "Herói com passado letal, briga seca, pouca conversa."],
+    ["d", "🤜 Dupla que se estranha", "Dois que não se aturam e precisam se juntar."],
+    ["r", "😂 Pra rir", "Comédia e pastelão."],
+    ["s", "😱 Susto", "Monstro, zumbi e tensão. Nada de espírito."],
+    ["e", "😢 Emoção", "Final que emociona e histórias reais."],
+    ["m", "🕵️ Mistério e ficção", "Suspense, quebra-cabeça e ficção científica."],
+    ["v", "🌋 Aventura", "Desastre, monstro gigante e viagem."],
+    ["k", "🇰🇷 Coreanos e asiáticos", "Coreia, China e Hong Kong."]
+  ];
+  const ONDE = [["Netflix", "netflix", "Netflix"], ["Prime Video", "prime", "Prime"], ["HBO Max", "hbo", "HBO Max"], ["Paramount+", "para", "Paramount+"]];
+  const CHAVE = "estante-filmes-v1";
+  let E = { fav: [], quero: [], vimos: [], notas: {} };
+  try { E = Object.assign(E, JSON.parse(localStorage.getItem(CHAVE) || "{}")); } catch (e) {}
+  const salva = () => { try { localStorage.setItem(CHAVE, JSON.stringify(E)); } catch (e) {} };
+  const st = { aba: "pr", busca: "", onde: new Set(), clima: new Set(), semsexo: false, rapido: false, esconde: false, marca: "", ordem: "chance" };
+
+  const $ = s => document.querySelector(s);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const semAc = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+  const dots = n => '<span class="dots" aria-hidden="true">' + "●".repeat(n) + "<i>" + "●".repeat(3 - n) + "</i></span>";
+  const dur = m => m ? (m >= 60 ? Math.floor(m / 60) + "h" + String(m % 60).padStart(2, "0") : m + " min") : "";
+  const nivel = f => f.nota >= 2.6 ? "alta" : f.nota >= 2.1 ? "boa" : "risco";
+  const NIVEL = { alta: ["Grande chance", "Grande chance de agradar os 3"], boa: ["Boa chance", "Boa chance, com ressalvas"], risco: ["Arriscado", "Arriscado: pode não agradar todo mundo"] };
+  const PAL = ["", "talvez não goste", "deve gostar", "deve adorar"];
+  const tem = (lista, id) => E[lista].includes(id);
+
+  function passa(f) {
+    if (st.busca) {
+      const alvo = semAc(f.t + " " + f.orig + " " + f.por);
+      if (!st.busca.split(/\s+/).every(p => alvo.includes(p))) return false;
+    }
+    if (st.onde.size && !f.onde.some(o => st.onde.has(o))) return false;
+    if (st.clima.size && ![...st.clima].every(c => f.o.includes(c))) return false;
+    if (st.semsexo && f.sx !== 0) return false;
+    if (st.rapido && f.c !== "s") return false;
+    if (st.esconde && tem("vimos", f.id)) return false;
+    if (st.marca && !tem(st.marca, f.id)) return false;
+    return true;
+  }
+  function ordena(l) {
+    const k = st.ordem, c = l.slice();
+    const pes = { pai: "p", mae: "m", eu: "g" }[k];
+    if (pes) c.sort((a, b) => b[pes] - a[pes] || b.nota - a.nota);
+    else if (k === "novo") c.sort((a, b) => b.ano - a.ano || b.nota - a.nota);
+    else if (k === "curto") c.sort((a, b) => (a.min || 999) - (b.min || 999));
+    else if (k === "az") c.sort((a, b) => a.t.localeCompare(b.t, "pt"));
+    else c.sort((a, b) => b.nota - a.nota);
+    return c;
+  }
+
+  function card(f) {
+    const n = nivel(f);
+    const selos = f.onde.map(o => { const x = ONDE.find(z => z[0] === o); return '<span class="sc ' + x[1] + '">' + x[2] + "</span>"; }).join("")
+      + (f.c === "s" ? '<span class="sc" title="Ação nos 10 primeiros minutos">⚡</span>' : "")
+      + (f.sx === 1 ? '<span class="sc" title="Tem uma cena pra pular">🔞</span>' : f.sx === 2 ? '<span class="sc" title="Não sei se tem cena de sexo">❓</span>' : "");
+    const marcas = (tem("fav", f.id) ? "<span>★</span>" : "") + (tem("quero", f.id) ? "<span>♥</span>" : "") + (tem("vimos", f.id) ? "<span>✓</span>" : "");
+    return '<article class="card' + (tem("vimos", f.id) ? " vimos" : "") + '">'
+      + '<button class="capa" type="button" data-id="' + f.id + '" aria-label="' + esc(f.t) + ': abrir a ficha">'
+      + (f.capa ? '<img src="' + f.capa + '" alt="" loading="lazy" width="332" height="498">' : "")
+      + '<span class="chance ' + n + '">' + NIVEL[n][0] + "</span>"
+      + (marcas ? '<span class="marcas">' + marcas + "</span>" : "")
+      + '<span class="selos">' + selos + "</span></button>"
+      + '<div class="c-tit">' + esc(f.t) + "</div>"
+      + '<div class="c-meta">' + f.ano + (f.min ? " · " + dur(f.min) : "") + "</div>"
+      + '<div class="c-dots"><span>P ' + dots(f.p) + "</span><span>M " + dots(f.m) + "</span><span>E " + dots(f.g) + "</span></div>"
+      + "</article>";
+  }
+
+  function prateleiras(lista) {
+    const blocos = [];
+    const top = lista.slice().sort((a, b) => b.nota - a.nota).filter(f => !tem("vimos", f.id)).slice(0, 16);
+    blocos.push(["top", "🎯 Mais chance de agradar os 3", "Os que mais combinam com o que vocês três já aprovaram.", top]);
+    const quero = lista.filter(f => tem("quero", f.id));
+    if (quero.length) blocos.push(["quero", "♥ Quero ver", "Os que vocês marcaram.", quero]);
+    blocos.push(["pai", "⚡ Bom pro pai", "Ação nos 10 primeiros minutos, pouca conversa e palpite 3 pro pai.", ordena(lista.filter(f => f.c === "s" && f.p === 3))]);
+    for (const [c, nome, desc] of CLIMAS) blocos.push([c, nome, desc, ordena(lista.filter(f => f.o.includes(c)))]);
+    const html = blocos.filter(b => b[3].length).map(([k, nome, desc, l]) =>
+      '<section class="prateleira" aria-label="' + esc(nome) + '"><div class="pr-topo"><h2>' + nome + '<span class="qt">' + l.length + "</span></h2>"
+      + (CLIMAS.some(c => c[0] === k) ? '<button class="ver-todos" type="button" data-clima="' + k + '">Ver todos →</button>' : "")
+      + '</div><p class="pr-desc">' + desc + '</p><div class="trilho">' + l.map(card).join("") + "</div></section>").join("");
+    $("#v-pr").innerHTML = html || '<p class="vazio">Nenhum filme com esses filtros.</p>';
+  }
+
+  function render() {
+    const lista = F.filter(passa);
+    if (st.aba === "pr") prateleiras(lista);
+    else {
+      const l = ordena(lista);
+      $("#lista-qt").textContent = l.length + (l.length === 1 ? " filme" : " filmes");
+      $("#grade").innerHTML = l.map(card).join("") || '<p class="vazio">Nenhum filme com esses filtros.</p>';
+    }
+    for (const k of ["fav", "quero", "vimos"]) $("#n-" + k).textContent = E[k].length ? E[k].length : "";
+    const nf = st.onde.size + st.clima.size + (st.semsexo ? 1 : 0) + (st.rapido ? 1 : 0) + (st.esconde ? 1 : 0);
+    $("#filtros-n").hidden = !nf; $("#filtros-n").textContent = nf;
+    document.querySelectorAll("#f-onde .chip").forEach(b => b.querySelector(".c").textContent = F.filter(f => f.onde.includes(b.dataset.onde)).length);
+  }
+
+  /* ---------- ficha ---------- */
+  function ficha(id) {
+    const f = F.find(x => x.id === id); if (!f) return;
+    const n = nivel(f), d = $("#dlg-ficha"), nt = E.notas[id] || {};
+    const sexo = f.sx === 0 ? '<li class="bom">✅ <span>Sem cena de sexo' + (f.nu ? ". " + esc(f.nu) : "") + "</span></li>"
+      : f.sx === 1 ? '<li class="alerta">🔞 <span><b>Tem uma cena pra pular:</b> ' + esc(f.nu) + "</span></li>"
+      : '<li class="duvida">❓ <span><b>Não sei se tem cena de sexo.</b> ' + (f.nu ? esc(f.nu) + ". " : "") + "Confiram antes (ou me peçam pra conferir).</span></li>";
+    const comeco = f.c === "s" ? '<li class="bom">⚡ <span>Ação nos 10 primeiros minutos</span></li>'
+      : f.c === "t" ? '<li>⏱️ <span>A ação demora um pouco pra começar</span></li>'
+      : '<li class="alerta">🐢 <span>Começo lento</span></li>';
+    const onde = f.onde.map(o => { const x = ONDE.find(z => z[0] === o); return '<span class="sc ' + x[1] + '">' + x[0] + "</span>"; }).join("");
+    d.innerHTML = '<div class="ficha">'
+      + '<div class="f-capa">' + (f.capa ? '<img src="' + f.capa + '" alt="Capa de ' + esc(f.t) + '" width="332" height="498">' : "<div></div>")
+      + '<div class="acoes">'
+      + '<button class="marca-btn" type="button" data-m="fav" aria-pressed="' + tem("fav", id) + '">★ Favorito</button>'
+      + '<button class="marca-btn" type="button" data-m="quero" aria-pressed="' + tem("quero", id) + '">♥ Quero ver</button>'
+      + '<button class="marca-btn" type="button" data-m="vimos" aria-pressed="' + tem("vimos", id) + '">✓ Já vimos</button>'
+      + "</div></div>"
+      + '<div class="f-corpo"><div><button class="btn f-fechar" type="button" data-fechar>✕ Fechar</button>'
+      + '<h2 class="f-tit" id="f-tit">' + esc(f.t) + "</h2>"
+      + '<div class="f-meta">' + (f.orig && f.orig !== f.t ? "<i>" + esc(f.orig) + "</i> · " : "") + f.ano + (f.min ? " · " + dur(f.min) : "") + (f.imdb ? " · IMDb " + String(f.imdb).replace(".", ",") : "") + "</div></div>"
+      + '<div class="onde"><b>Onde:</b> ' + onde + ' <a href="' + esc(f.jw) + '" target="_blank" rel="noopener">ver no JustWatch ↗</a></div>'
+      + '<div class="box"><div class="veredito ' + n + '">' + NIVEL[n][1] + "</div>"
+      + '<div class="pessoas"><span>Pai</span>' + dots(f.p) + '<span class="pal">' + PAL[f.p] + "</span>"
+      + "<span>Mãe</span>" + dots(f.m) + '<span class="pal">' + PAL[f.m] + "</span>"
+      + "<span>Eu</span>" + dots(f.g) + '<span class="pal">' + PAL[f.g] + "</span></div></div>"
+      + '<div><h3>👍 Por que pode agradar</h3><p class="txt">' + esc(f.por) + "</p></div>"
+      + '<div><h3>👎 O que pode pesar contra</h3><p class="txt">' + esc(f.con) + "</p></div>"
+      + '<div class="box"><h3>⚠️ Cuidados</h3><ul class="cuidados">' + sexo + comeco
+      + '<li class="bom">✅ <span>Nada de espírito, demônio ou magia' + (f.f === "c" ? "" : " (pela minha lembrança)") + "</span></li>"
+      + f.cu.map(c => "<li>• <span>" + esc(c) + "</span></li>").join("") + "</ul>"
+      + '<p class="fonte">' + (f.f === "c" ? "✅ Conteúdo conferido numa ficha para pais." : "🧠 Conteúdo pela memória do Claude: se tiver dúvida, peça pra conferir.") + "</p></div>"
+      + '<div class="box"><h3>📝 Nossa nota (depois de ver)</h3><div class="notas">'
+      + ["p:Pai", "m:Mãe", "g:Eu"].map(x => { const [k, r] = x.split(":"); return '<label>' + r + '<input type="number" min="0" max="10" step="0.5" inputmode="decimal" data-nota="' + k + '" value="' + (nt[k] != null ? nt[k] : "") + '"></label>'; }).join("")
+      + "</div></div></div></div>";
+    d.dataset.id = id;
+    if (!d.open) d.showModal();
+    d.scrollTop = 0;
+  }
+  $("#dlg-ficha").addEventListener("click", e => {
+    const d = e.currentTarget;
+    if (e.target === d || e.target.closest("[data-fechar]")) { d.close(); return; }
+    const b = e.target.closest("[data-m]");
+    if (b) {
+      const k = b.dataset.m, id = d.dataset.id, i = E[k].indexOf(id);
+      if (i >= 0) E[k].splice(i, 1); else E[k].push(id);
+      if (k === "vimos" && i < 0) { const q = E.quero.indexOf(id); if (q >= 0) E.quero.splice(q, 1); }
+      salva(); ficha(id); render();
+    }
+  });
+  $("#dlg-ficha").addEventListener("input", e => {
+    const inp = e.target.closest("[data-nota]"); if (!inp) return;
+    const id = e.currentTarget.dataset.id, v = inp.value.trim().replace(",", ".");
+    E.notas[id] = E.notas[id] || {};
+    if (v === "" || isNaN(+v)) delete E.notas[id][inp.dataset.nota]; else E.notas[id][inp.dataset.nota] = Math.max(0, Math.min(10, +v));
+    if (!Object.keys(E.notas[id]).length) delete E.notas[id];
+    salva();
+  });
+
+  /* ---------- notas ---------- */
+  function textoNotas() {
+    const ids = Object.keys(E.notas);
+    if (!ids.length) return "";
+    const fmt = v => v == null ? "?" : String(v).replace(".", ",");
+    return "Notas da família (Estante de Filmes):\n" + ids.map(id => {
+      const f = F.find(x => x.id === id), n = E.notas[id];
+      return f ? "- " + f.t + " (" + f.ano + "): pai " + fmt(n.p) + ", mãe " + fmt(n.m) + ", eu " + fmt(n.g) : "";
+    }).filter(Boolean).join("\n");
+  }
+  $("#btn-notas").addEventListener("click", () => {
+    const d = $("#dlg-notas"), t = textoNotas();
+    d.innerHTML = '<div class="painel"><div><button class="btn f-fechar" type="button" data-fechar>✕ Fechar</button><h2 id="n-tit">📋 Nossas notas</h2></div>'
+      + (t ? '<p class="txt">Copie e me mande: eu coloco no documento "Filmes em família".</p><pre id="n-txt">' + esc(t) + '</pre><div><button class="btn" type="button" id="n-copiar">Copiar o texto</button></div><p class="aviso-ok" id="n-ok" role="status"></p>'
+           : '<p class="txt">Nenhuma nota ainda. Abra a ficha de um filme e preencha "Nossa nota" depois de ver.</p>')
+      + "</div>";
+    d.showModal();
+  });
+  $("#dlg-notas").addEventListener("click", e => {
+    const d = e.currentTarget;
+    if (e.target === d || e.target.closest("[data-fechar]")) { d.close(); return; }
+    if (e.target.id === "n-copiar") {
+      const t = textoNotas();
+      (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(
+        () => { $("#n-ok").textContent = "Copiado!"; },
+        () => { const r = document.createRange(); r.selectNodeContents($("#n-txt")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $("#n-ok").textContent = "Texto selecionado: use Copiar do aparelho."; });
+    }
+  });
+
+  /* ---------- controles ---------- */
+  $("#f-onde").innerHTML = ONDE.map(o => '<button class="chip" type="button" data-onde="' + o[0] + '" aria-pressed="false">' + o[0] + '<span class="c"></span></button>').join("");
+  $("#f-clima").innerHTML = CLIMAS.map(c => '<button class="chip" type="button" data-clima="' + c[0] + '" aria-pressed="false">' + c[1] + '<span class="c">' + F.filter(f => f.o.includes(c[0])).length + "</span></button>").join("");
+  const marcaChip = () => {
+    document.querySelectorAll("#f-onde .chip").forEach(b => b.setAttribute("aria-pressed", st.onde.has(b.dataset.onde)));
+    document.querySelectorAll("#f-clima .chip").forEach(b => b.setAttribute("aria-pressed", st.clima.has(b.dataset.clima)));
+    $("#f-semsexo").setAttribute("aria-pressed", st.semsexo); $("#f-rapido").setAttribute("aria-pressed", st.rapido); $("#f-esconde").setAttribute("aria-pressed", st.esconde);
+    document.querySelectorAll("[data-marca]").forEach(b => b.setAttribute("aria-pressed", st.marca === b.dataset.marca));
+  };
+  const abaVai = a => {
+    st.aba = a;
+    $("#aba-pr").setAttribute("aria-selected", a === "pr"); $("#aba-lista").setAttribute("aria-selected", a === "lista");
+    $("#v-pr").hidden = a !== "pr"; $("#v-lista").hidden = a !== "lista";
+    render();
+  };
+  $("#aba-pr").addEventListener("click", () => abaVai("pr"));
+  $("#aba-lista").addEventListener("click", () => abaVai("lista"));
+  $("#busca").addEventListener("input", e => { st.busca = semAc(e.target.value.trim()); render(); });
+  $("#btn-filtros").addEventListener("click", e => { const p = $("#filtros"); p.hidden = !p.hidden; e.currentTarget.setAttribute("aria-expanded", !p.hidden); });
+  $("#f-onde").addEventListener("click", e => { const b = e.target.closest("[data-onde]"); if (!b) return; const o = b.dataset.onde; st.onde.has(o) ? st.onde.delete(o) : st.onde.add(o); marcaChip(); render(); });
+  $("#f-clima").addEventListener("click", e => { const b = e.target.closest("[data-clima]"); if (!b) return; const c = b.dataset.clima; st.clima.has(c) ? st.clima.delete(c) : st.clima.add(c); marcaChip(); render(); });
+  $("#f-semsexo").addEventListener("click", () => { st.semsexo = !st.semsexo; marcaChip(); render(); });
+  $("#f-rapido").addEventListener("click", () => { st.rapido = !st.rapido; marcaChip(); render(); });
+  $("#f-esconde").addEventListener("click", () => { st.esconde = !st.esconde; marcaChip(); render(); });
+  $("#ordem").addEventListener("change", e => { st.ordem = e.target.value; render(); });
+  $("#limpar").addEventListener("click", () => { st.onde.clear(); st.clima.clear(); st.semsexo = st.rapido = st.esconde = false; st.marca = ""; st.ordem = "chance"; $("#ordem").value = "chance"; marcaChip(); render(); });
+  document.querySelectorAll("[data-marca]").forEach(b => b.addEventListener("click", () => { st.marca = st.marca === b.dataset.marca ? "" : b.dataset.marca; marcaChip(); render(); }));
+  $("#conteudo").addEventListener("click", e => {
+    const c = e.target.closest(".capa"); if (c) { ficha(c.dataset.id); return; }
+    const v = e.target.closest(".ver-todos");
+    if (v) { st.clima = new Set([v.dataset.clima]); marcaChip(); abaVai("lista"); window.scrollTo({ top: $("#conteudo").offsetTop - 10, behavior: "smooth" }); }
+  });
+  $("#btn-roleta").addEventListener("click", () => {
+    let l = F.filter(passa).filter(f => !tem("vimos", f.id));
+    const q = l.filter(f => tem("quero", f.id)); if (q.length) l = q;
+    if (!l.length) return;
+    ficha(l[Math.floor(Math.random() * l.length)].id);
+  });
+  const tema = t => { document.documentElement.dataset.theme = t; $("#tema").textContent = t === "light" ? "🌙" : "☀️"; try { localStorage.setItem(CHAVE + "-tema", t); } catch (e) {} };
+  $("#tema").addEventListener("click", () => tema(document.documentElement.dataset.theme === "light" ? "dark" : "light"));
+  try { const t = localStorage.getItem(CHAVE + "-tema"); if (t) tema(t); } catch (e) {}
+
+  const cont = ONDE.map(o => o[0] + " " + F.filter(f => f.onde.includes(o[0])).length).join(" · ");
+  $("#sub").innerHTML = "<b>" + F.length + " filmes</b> para ver em família, todos nos nossos streamings (" + esc(cont) + ").";
+  $("#data").textContent = D.data;
+  marcaChip(); render();
+  const abreHash = () => { const m = location.hash.match(/^#f=([\w-]+)/); if (m) ficha(m[1]); };
+  abreHash(); window.addEventListener("hashchange", abreHash);
+})();
+</script>
+</body>
+</html>
